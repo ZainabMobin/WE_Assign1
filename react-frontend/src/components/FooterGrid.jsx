@@ -5,18 +5,18 @@ export default function FooterGrid({hasLocation}){
     return( 
         <>
         <div id="footer-wrapper">
-                <div class="footer-grid">
-                    <div class="footer-grid-cell"> 
-                        <div class="footer-heading">ABOUT</div>
-                        <div class="footer-links">
+                <div className="footer-grid">
+                    <div className="footer-grid-cell"> 
+                        <div className="footer-heading">ABOUT</div>
+                        <div className="footer-links">
                             <a href="/#process-wrapper">Process Walkthrough</a>
                             <Link to="/catalogue">Browse Catalogue</Link>
                         </div>
                     </div>
 
-                    <div class="footer-grid-cell"> 
-                        <div class="footer-heading" id="contact">REACH OUT</div>
-                        <div class="footer-links">
+                    <div className="footer-grid-cell"> 
+                        <div className="footer-heading" id="contact">REACH OUT</div>
+                        <div className="footer-links">
                             <a href="mail.to:gear.rig@email.com" target="_blank">Mail: gear.rig@email.com</a>
                             <Link to="/" target="_blank">Official Website</Link>
                             <a href="https://maps.app.goo.gl/MR4v8sxm2oeKmf226" target="_blank">Pickup point: Lobby, SEECS UG Block, NUST H12</a>

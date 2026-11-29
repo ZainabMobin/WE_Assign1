@@ -5,7 +5,7 @@ export default function Hero(){
         <>
         <div id="hero-wrapper">
             <div id="hero-content">
-                <div class="hero-badge">
+                <div className="hero-badge">
                     Production-ready <br/> Inventory
                 </div>
 
@@ -14,7 +14,7 @@ export default function Hero(){
                 </p>
                 <div id="hero-cta">
                     <Link to="/catalogue" className="cta-btn">Browse Catalogue</Link>
-                    <a href="#process-section-title" class="cta-btn">Learn More</a>
+                    <a href="#process-section-title" className="cta-btn">Learn More</a>
                 </div>
             </div>
         </div>

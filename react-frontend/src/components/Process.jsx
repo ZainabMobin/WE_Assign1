@@ -4,7 +4,7 @@ export default function Process(){
     return (
         <>
         <div id="process-wrapper">
-            <h2 class="process-section-title" id="process-section-title">
+            <h2 className="process-section-title" id="process-section-title">
                 Deployment Protocol
             </h2>
             
