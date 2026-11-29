@@ -1,0 +1,15 @@
+import Title from '../components/Title.jsx';
+import Navbar from '../components/Navbar.jsx'
+import FooterGrid from '../components/FooterGrid.jsx'
+
+export default function Login() {
+    return(
+        <>
+        <Title title={'Login'}/>
+        <Navbar/>
+        
+
+        <FooterGrid hasLocation={false}/>
+        </>
+    );
+}

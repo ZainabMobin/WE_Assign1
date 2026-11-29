@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Hero(){
     return(
         <>
@@ -11,7 +13,7 @@ export default function Hero(){
                     Fast, relaible gear management for urgent student production needs 
                 </p>
                 <div id="hero-cta">
-                    <a href="./catalogue.html" class="cta-btn">Browse Catalogue</a>
+                    <Link to="/catalogue" className="cta-btn">Browse Catalogue</Link>
                     <a href="#process-section-title" class="cta-btn">Learn More</a>
                 </div>
             </div>

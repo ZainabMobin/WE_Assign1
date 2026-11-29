@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import FooterLocation from "./FooterLocation.jsx"
 
 export default function FooterGrid({hasLocation}){
@@ -8,8 +9,8 @@ export default function FooterGrid({hasLocation}){
                     <div class="footer-grid-cell"> 
                         <div class="footer-heading">ABOUT</div>
                         <div class="footer-links">
-                            <a href="#process-wrapper">Process Walkthrough</a>
-                            <a href="./catalogue.html">Browse Equipment</a>
+                            <a href="/#process-wrapper">Process Walkthrough</a>
+                            <Link to="/catalogue">Browse Catalogue</Link>
                         </div>
                     </div>
 
@@ -17,8 +18,7 @@ export default function FooterGrid({hasLocation}){
                         <div class="footer-heading" id="contact">REACH OUT</div>
                         <div class="footer-links">
                             <a href="mail.to:gear.rig@email.com" target="_blank">Mail: gear.rig@email.com</a>
-                            <a href="www.gearrig.com" target="_blank">Website: gearrig.com</a>
-                            <br/>
+                            <Link to="/" target="_blank">Official Website</Link>
                             <a href="https://maps.app.goo.gl/MR4v8sxm2oeKmf226" target="_blank">Pickup point: Lobby, SEECS UG Block, NUST H12</a>
                         </div>
                     </div>

@@ -1,18 +1,20 @@
+import { Link } from 'react-router-dom';
+
 export default function Navbar(){
     return (
         <>
         <nav id="navbar-wrapper">
             <div id="navbar-container">
                 <div id="navbar-logo">
-                    <a href="#">GearRig</a>
+                    <Link to="/">GearRig</Link>
                 </div>
                 <ul id="navbar-links">
-                    <li><a href="./index.html">HOME</a></li>
-                    <li><a href="#process-wrapper">SERVICES</a></li>
-                    <li><a href="./catalogue.html">CATALOGUE</a></li>
-                    <li><a href="#contact">CONTACT</a></li>
-                    <li><a href="./cart.html">CART</a></li>
-                    <li><a href="./login.html">LOGIN</a></li>
+                    <li><Link to="/">HOME</Link></li>
+                    <li><a href="/#process-wrapper">SERVICES</a></li>
+                    <li><Link to="/catalogue">CATALOGUE</Link></li>
+                    <li><a href="/#contact">CONTACT</a></li>
+                    <li><Link to="/cart">CART</Link></li>
+                    <li><Link to="/login">LOGIN</Link></li>
                 </ul>
             </div>
         </nav>

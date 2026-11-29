@@ -5,7 +5,7 @@ export default function FooterLocation(){
         <>
         <div class="footer-grid-cell" id="footer-links-location">
             <div class="location-img"> 
-                <locationPin/>
+                <img src={locationPin} alt="Pickup Location" />
             </div>
         </div> 
         </>
