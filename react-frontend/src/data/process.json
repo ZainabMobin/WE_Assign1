@@ -1,0 +1,33 @@
+[
+    {
+        "stageID":  "01",
+        "heading": "Login", 
+        "desc": "Login with institution credentials"
+    },
+    {
+        "stageID":  "02",
+        "heading": "Browse & Select", 
+        "desc": "Add items & update quantities in the Cart"
+    },
+    
+    {
+        "stageID":  "03",
+        "heading": "Authentication", 
+        "desc": "Verify student email & requested borrow duration"
+    },
+    {
+        "stageID":  "04",
+        "heading": "Token Generation", 
+        "desc": "Get issued a secure Order Token after verification"
+    },
+    {
+        "stageID":  "05",
+        "heading": "Depot Claim", 
+        "desc": "Bring token proof to physical depot and claim equipment"
+    },
+    {
+        "stageID":  "06",
+        "heading": "Usage and Return", 
+        "desc": "Return gear within agreed duration"
+    }
+]

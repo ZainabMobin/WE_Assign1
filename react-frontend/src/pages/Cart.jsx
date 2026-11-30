@@ -54,7 +54,6 @@ export default function Cart() {
         <>
         <Title title={'Cart'}/>
         <Navbar/>
-        
         <CartContainer cartItemList={CART_ITEMS} srcList={ITEM_IMAGE_MAP}/>
         <FooterGrid hasLocation={false}/>
         </>

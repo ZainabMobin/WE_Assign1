@@ -5,13 +5,15 @@ import Process from '../components/Process.jsx'
 import FooterDetailed from '../components/FooterDetailed.jsx'
 import FooterGrid from '../components/FooterGrid.jsx'
 
+import processStages from '../data/process.json'
+
 export default function Home() {
     return(
         <>
         <Title title={'GearRig - Home'}/>
         <Navbar/>
         <Hero/>
-        <Process/>
+        <Process processList={processStages}/>
         <FooterDetailed/>
         <FooterGrid hasLocation={true}/>
         </>
