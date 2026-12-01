@@ -1,4 +1,5 @@
 import CartCell from "./CartCell.jsx";
+import fallbackImg from "../assets/img/fallback.jpg";
 
 export default function CartGrid({cartItemList=[], srcList={}}){
     return(
@@ -7,7 +8,7 @@ export default function CartGrid({cartItemList=[], srcList={}}){
             { cartItemList.map((item) => (
                 < CartCell 
                     item={item} 
-                    imageSource={srcList[item.prod_id] ?? '../assets/img/fallback.jpg'}
+                    imageSource={srcList[item.prod_id] ?? fallbackImg}
                 />
             ))}
         </div>
