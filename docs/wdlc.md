@@ -77,6 +77,13 @@ User interface blueprints and feel
 
 ![ERD](./img/erd.png)
 
+#### Use of MongoDB
+
+Initially Relational Database Management System MySQL was implemented with rigid table schemas. Usage of MongoDB give more flexibility in terms of schema embedding, removing associative mapping and join tables.
+
+But caution is to be taken in terms of enforcing constraints such as uniqueness, required fields, valid enums and atomicity of operations across documents. 
+
+Staff and student (borrower) entities are generalized to a User, with attribute `role` seperating both.
 
 ### Equipment Lifecycle state management
 
@@ -146,17 +153,13 @@ Functions are cleanly isolated by responsibility and invoked explicitly via page
 
 ## Testing
 
+- `backend/.env.example` contains a sample of the fields required in the .env, which helps running tests across environments by a change of variables.
+
 Functional tests suites with partitions were executed via `node:test`, with API endpoints tested manually via Postman.
 
-- **Endpoint Verification via Postman:** Manually verified login.php and checkout.php HTTP status codes, session cookies (PHPSESSID), X-CSRF-Token headers, and JSON response payloads.
+- **Endpoint Verification via Postman:** Manually verified 
 
-- **Partition-Based Functional Tests via node:test:** Automated equivalence-partition and combined-partition test functions against login.php and checkout.php, using db_helper.php (backed by config/db.php) for test product seeding, stock/order verification, and post-run cleanup.
-
-Target Endpoint | Key Partitions / Scenarios Covered | Expected Behavior
--|-|-
-login.php| Email & password valid, invalid, or empty,| 200 with session + csrf_token, 401 on bad credentials, 400 on missing fields
-checkout.php| Valid vs. invalid X-CSRF-Token; authenticated vs. unauthenticated/invalid user; existing vs. missing prod_id; quantity less than or equal to stock vs. greater than stock | 403 on bad CSRF, 401/403 when unauthenticated, 409 with rollback on excess stock, 200 with PENDING order (issue_staff_id = NULL) and decremented stock on valid requests
-
+- **Partition-Based Functional Tests via node:test:** Automated equivalence-partition 
 
 ## Edge cases
 

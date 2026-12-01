@@ -25,22 +25,44 @@ A modular, responsive web prototype designed for university event equipment depo
 1. Clone or Download this repository to your local machine.
 2. In case of custom assets, ensure folder structure matches the project layout (`./assets/img/`) and relevant naming scheme.
 
-3. Populate `/backend/.env` with MongoDB credentials:
-```
-```
-
-4. Create the database with the given seed in MongoDB schema:
+3. Setup backend 
 
 ```bash
+cd backend
+npm install
 ```
 
-5. Start express server:
+4. Sign in to MongoDB Shell, configure user credentials:
+```bash
+mongosh
+use gearrig_db;
+db.createUser(
+    { 
+        user: "gearrig_a3", 
+        pwd: "********", 
+        roles: [{ 
+            role: "readWrite", 
+            db: "gearrig_db"
+        }]
+    }
+)
+```
+
+5. Create the database with the given seed in MongoDB:
 
 ```bash
-
+cd backend
+node models/seed.js
 ```
 
-6. Run teh commands to start react frontend, view it on [`http://127.0.0.1:5173/`](http://127.0.0.1:5173/)
+6. Start express server:
+
+```bash
+cd backend
+npm run dev
+```
+
+7. Run teh commands to start react frontend, view it on [`http://127.0.0.1:5173/`](http://127.0.0.1:5173/)
 
 ```bash
 cd react-frontend
