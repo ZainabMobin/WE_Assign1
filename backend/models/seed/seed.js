@@ -16,29 +16,74 @@ const userSchema = new mongoose.Schema({
 	role: { type: String, enum: ["student", "staff"], required: true },
 });
 
-const Product = mongoose.model("Product", productSchema);
-const User = mongoose.model("User", userSchema);
+const returnLogSchema = new mongoose.Schema({
+	qty_returned: { type: Number, required: true, min: 1 },
+	return_date: { type: Date, required: true, default: Date.now },
+	condition_in_rating: {
+		type: String,
+		enum: ["EXCELLENT", "GOOD", "FAIR", "DAMAGED"],
+		required: true,
+		default: "FAIR",
+	},
+	condition_in_notes: { type: String, trim: true, default: null },
+	receive_staff: {
+		type: mongoose.Schema.Types.ObjectId,
+		ref: "User",
+		required: true,
+	},
+});
 
-const PRODUCTS = [
-	{ prod_id: 1, name: "Spotlight", description: "18W golden beam, adjustable mount", amount_stock: 20, categories: ["Electronics", "Staging"], colours: ["Gold"] },
-	{ prod_id: 2, name: "Flood Light", description: "20W wide-angle LED, IP65 rated", amount_stock: 20, categories: ["Electronics"], colours: ["White"] },
-	{ prod_id: 3, name: "Velvet Carpet", description: "Linen-backed crimson runner, 10m roll", amount_stock: 20, categories: ["Staging"], colours: ["Red"] },
-	{ prod_id: 4, name: "Speakers", description: "150dB peak SPL, dual XLR/TRS input", amount_stock: 20, categories: ["Electronics"], colours: [] },
-	{ prod_id: 5, name: "Microphone", description: "-54dBV/Pa sensitivity", amount_stock: 20, categories: ["Electronics"], colours: [] },
-	{ prod_id: 6, name: "RGB LED Strip", description: "Flexible 5m strip", amount_stock: 20, categories: ["Electronics", "Staging"], colours: ["Red", "Green", "Blue"] },
-	{ prod_id: 7, name: "Gaffer Roll", description: "50mm matte cloth tape, 25m roll", amount_stock: 20, categories: [], colours: ["Orange"] },
-];
+const borrowItemSchema = new mongoose.Schema({
+    product: {
+		type: mongoose.Schema.Types.ObjectId,
+		ref: "Product",
+		required: true,
+    },
+    prod_id: { type: Number, required: true },
+    product_name: { type: String, required: true, trim: true },
+    qty_borrowed: { type: Number, required: true, min: 1 },
+    condition_out_rating: {
+		type: String,
+		enum: ["EXCELLENT", "GOOD", "FAIR", "DAMAGED", "BROKEN"],
+		required: true,
+		default: "FAIR",
+    },
+    condition_out_notes: { type: String, trim: true, default: null },
+    return_logs: { type: [returnLogSchema], default: [] },
+});
 
-const USERS = [
-	{ email: "tariq.depot@nust.edu.pk", password_hash: "$2y$10$UOQkVNj3/xvYedU9wZGXTeCoK6MmR7WTux62oqbQc8RcI9jy3gtXK", role: "staff" },
-	{ email: "ayesha.depot@nust.edu.pk", password_hash: "$2y$10$rex0wbPWCns5CWhUlYdUDuJXloenKptYppf5zZHIFKAYcxQnco0Zm", role: "staff" },
-	{ email: "aa.bese24seecs@nust.edu.pk", password_hash: "$2y$10$44fB0j0NvvrW9H5lreuZZODHJ9MiBzKVI6Amu4JV2/hFoTzWnHUCu", role: "student" },
-	{ email: "bb.bese26seecs@nust.edu.pk", password_hash: "$2y$10$5stUGVL7NRM6RO.JMnlQ7OxYREMA5mIM4F.8Lga69n6Nonhtsf/9G", role: "student" },
-	{ email: "cc.beee23seecs@nust.edu.pk", password_hash: "$2y$10$BCW8HycHpGLLxc..vlc.wuzV1ioJ18golMbYzg5Wq27tl83wE2ULa", role: "student" },
-	{ email: "dd.beee23seecs@nust.edu.pk", password_hash: "$2y$10$OJ7/oGx9YDHLkG.Wp9b7Bu7yFTGQ.ULThqFAttnlln2CNL4CxnLa2", role: "student" },
-	{ email: "ee.bsds25seecs@nust.edu.pk", password_hash: "$2y$10$3aXfca0kpoZklURaJizcW.sNiXkvcWYx3tDOqcpRAhvTqJzbaM/zK", role: "student" },
-	{ email: "ff.bese24seecs@nust.edu.pk", password_hash: "$2y$10$rFbA34rOpyYeCbmWRUkWDuN6X.bUQtO.UCqYeCgA0efl0FG/QJr6G", role: "student" },
-];
+const borrowOrderSchema = new mongoose.Schema({
+    order_number: { type: String, required: true, unique: true, index: true },
+	status: {
+		type: String,
+		enum: ["PENDING", "CONFIRMED", "PARTIALLY_RETURNED", "RETURNED", "CANCELLED"],
+		required: true,
+		default: "PENDING",
+    },
+    order_date: { type: Date, required: true, default: Date.now },
+    due_date: { type: Date, required: true },
+    user: {
+		type: mongoose.Schema.Types.ObjectId,
+		ref: "User",
+		required: true,
+    },
+    issue_staff: {
+		type: mongoose.Schema.Types.ObjectId,
+		ref: "User",
+		default: null,
+    },
+    items: {
+		type: [borrowItemSchema],
+		validate: [(v) => Array.isArray(v) && v.length > 0, "Order must have at least one item"],
+    },
+});
+
+const Product = mongoose.models.Product || mongoose.model("Product", productSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
+const BorrowOrder = mongoose.models.BorrowOrder || mongoose.model("BorrowOrder", borrowOrderSchema);
+
+import PRODUCTS from "./seedProducts.json" with { type: "json" } ;
+import USERS from "./seedUsers.json" with { type: "json" } ;
 
 async function runSeed() {
 	await mongoose.connect(process.env.MONGODB_URI);
