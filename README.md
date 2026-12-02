@@ -52,7 +52,7 @@ db.createUser(
 
 ```bash
 cd backend
-node models/seed.js
+node models/seed/seed.js
 ```
 
 6. Start express server:
