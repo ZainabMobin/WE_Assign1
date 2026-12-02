@@ -358,7 +358,12 @@ body{
     cursor: pointer;
     line-height: 1;
 }
-
+.status-msg {
+    padding: 2rem 4rem;
+}
+.status-msg .error-msg {
+    padding: 2rem 4rem;
+}
 .product-wrapper {
     width: 100%;
     max-width: 1280px;
