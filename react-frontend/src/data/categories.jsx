@@ -1,1 +1,1 @@
-export const CATEGORIES = ["Staging", "Electronics", "Misc"];
+export const CATEGORIES = ["Staging", "Electronics"];
