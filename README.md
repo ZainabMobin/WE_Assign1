@@ -149,8 +149,7 @@ npm run dev
 
 ## AI Assistance, Assets and help citation
 
-- [Thaura.ai](https://thaura.ai/)
-- [Gemini](https://gemini.google.com/)
-- [StackOverflow](https://stackoverflow.com/questions/74913209/how-to-bring-circles-to-a-vertical-line-in-css-for-vertical-timeline)
-- [GoogleFonts](https://fonts.google.com/)
-- [Pinterest](https://www.pinterest.com/)
+- [Thaura.ai](https://thaura.ai/), [Gemini](https://gemini.google.com/) used for debugging and evaluating tradeoffs in modelling the schema.
+- [StackOverflow](https://stackoverflow.com/questions/74913209/how-to-bring-circles-to-a-vertical-line-in-css-for-vertical-timeline) referred to occasionally for specific issues
+- [GoogleFonts](https://fonts.google.com/) for custom typefaces
+- [Pinterest](https://www.pinterest.com/) for product images
