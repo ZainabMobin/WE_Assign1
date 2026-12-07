@@ -4,14 +4,19 @@ import CartContainer from '../components/CartContainer.jsx';
 import FooterGrid from '../components/FooterGrid.jsx';
 
 import { MOCK_IMG_LIST } from '../data/mockImg.jsx'; 
-import { MOCK_PRODUCTS } from '../data/mockProducts.jsx';
 
-export default function Cart() {
+export default function Cart({ cartItems, onIncrement, onDecrement, onRemove }) {
     return(
         <>
         <Title title={'Cart'}/>
         <Navbar/>
-        <CartContainer cartItemList={MOCK_PRODUCTS} srcList={MOCK_IMG_LIST}/>
+        <CartContainer
+            cartItemList={cartItems}
+            srcList={MOCK_IMG_LIST}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+            onRemove={onRemove}
+        />
         <FooterGrid hasLocation={false}/>
         </>
     );

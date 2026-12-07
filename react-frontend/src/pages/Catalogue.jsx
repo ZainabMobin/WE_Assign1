@@ -13,7 +13,8 @@ import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
 import { CATEGORIES } from '../data/categories.jsx';
 
-export default function Catalogue() {
+export default function Catalogue({cartItems, addToCart}) {
+
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
