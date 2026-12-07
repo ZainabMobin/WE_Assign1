@@ -1,6 +1,6 @@
 import LoginForm from "./LoginForm.jsx";
 
-export default function LoginWrapper(){
+export default function LoginWrapper({onSubmit, disabled}){
 
     return(
         <>
@@ -9,7 +9,7 @@ export default function LoginWrapper(){
                 <h1>Borrower Login</h1>
                 <p>Sign in with registered NUST account to proceed</p>
 
-                <LoginForm/>
+                <LoginForm onSubmit={onSubmit} disabled={disabled}/>
 
                 <div id="login-message" role="status" aria-live="polite" hidden></div>
             </section>

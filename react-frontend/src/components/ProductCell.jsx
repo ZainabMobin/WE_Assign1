@@ -10,7 +10,7 @@ export default function ProductCell({product, pathsrc, onAddToCart}){
             <ProdImgBox src={pathsrc} alt={product.name}/> 
             <ProdInfo
                 name={product.name}
-                desc={product.desc}
+                desc={product.description}
                 categories={product.categories ?? []}
                 colours={product.colours ?? []}
             />

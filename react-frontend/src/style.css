@@ -364,6 +364,37 @@ body{
 .status-msg .error-msg {
     padding: 2rem 4rem;
 }
+
+.animation-container{
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-width: 0;
+}
+.spinner{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* make it a square */
+    max-width: 7rem;
+    max-height: 7rem;
+    width: 3rem;
+    height: 3rem;
+    /* now a circle */
+    border-radius: 50%;
+    border-width: .4rem;
+    border-color: var(--primary-color-accent-lighter);
+    border-top-color: var(--primary-color-accent-medium);
+    border-style: solid;
+    animation: spin 2s linear infinite;
+}
+@keyframes spin{
+    0% {transform: rotate(0deg);} 
+    100%  {transform: rotate(360deg);}   
+}
 .product-wrapper {
     width: 100%;
     max-width: 1280px;

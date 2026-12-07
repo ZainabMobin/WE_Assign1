@@ -7,6 +7,7 @@ import SearchBar from '../components/SearchBar.jsx';
 import Filter from '../components/Filter.jsx';
 import ProductGrid from '../components/ProductGrid.jsx';
 import FooterGrid from '../components/FooterGrid.jsx'
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 
 import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
@@ -151,7 +152,13 @@ export default function Catalogue() {
 
         </div>
         
-        {loading && <p className='status-msg'>Loading Equipment...</p>}
+        {loading && 
+            <>
+            <p className='status-msg'>Loading Equipment...</p>
+            <LoadingSpinner />
+            </>
+        }
+
         {error && <p className='status-msg error-msg'>{error}</p>}
         {!loading && !error && (
             <ProductGrid 
