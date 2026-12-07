@@ -34,16 +34,16 @@ export default function LoginForm({ onSubmit, disabled }) {
         <form id="login-form" method="post" onSubmit={formSubmit}>
             {error && <p className="error-msg">{error}</p>}
             <div className="form-group">
-                <label for="login-email">University Email</label>
+                <label htmlFor="login-email">University Email</label>
                 <input type="email" id="login-email" name="email" required 
                     pattern=".+@nust\.edu\.pk$" placeholder="student@nust.edu.pk" 
                     value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
 
             <div className="form-group">
-                <label for="login-password">Password</label>
+                <label htmlFor="login-password">Password</label>
                 <input type="text" id="login-password" name="password" required
-                    minlength="6" placeholder="Enter your password" value={password} 
+                    minLength="6" placeholder="Enter your password" value={password} 
                     onChange={(e) => setPassword(e.target.value)} />
             </div>
 
