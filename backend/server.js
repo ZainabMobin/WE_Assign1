@@ -10,7 +10,8 @@ import checkoutRoutes from "./routes/checkoutRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:5173";
+const ALLOWED_ORIGIN = (process.env.CORS_ORIGIN || "http://localhost:5173")
+	.split(",").map((o) => o.trim()).filter(Boolean);
 
 app.use(
 	cors({
