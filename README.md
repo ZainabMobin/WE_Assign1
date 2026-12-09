@@ -62,7 +62,7 @@ cd backend
 npm run dev
 ```
 
-7. Run teh commands to start react frontend, view it on [`http://127.0.0.1:5173/`](http://127.0.0.1:5173/)
+7. Start react frontend, view it on [`http://127.0.0.1:5173/`](http://127.0.0.1:5173/)
 
 ```bash
 cd react-frontend
