@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
-import { fetchProducts } from '../services/productApi.js';
+import { useState, useMemo } from 'react';
 
 import Title from '../components/Title.jsx';
 import Navbar from '../components/Navbar.jsx'
@@ -13,36 +12,12 @@ import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
 import { CATEGORIES } from '../data/categories.jsx';
 
-export default function Catalogue({ products, setProducts, loading, setLoading, error, setError, addToCart}) {
+export default function Catalogue({ products, loading, error, addToCart}) {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState([]);
     const [selectedColour, setSelectedColour] = useState([]);
-
-    useEffect(() => {
-        let isActive = true;
-        async function loadProducts(){
-            try{
-                setLoading(true);
-                setError(null);
-                const items = await fetchProducts();
-                
-                if (isActive)
-                    setProducts(items);
-            } catch(err){
-                if (isActive)
-                    setError(err.message || "Error could not load products");
-            } finally{
-                if(isActive)
-                    setLoading(false);
-            }
-        }
-
-        loadProducts();
-        return () => {
-            isActive = false;
-        }
-    }, []);
+   
 
     function toggleCategory(category) {
         setSelectedCategory((prev) =>

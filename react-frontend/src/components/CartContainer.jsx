@@ -1,7 +1,7 @@
 import CartGrid from "./CartGrid.jsx";
 import CheckoutForm from "./CheckoutForm.jsx";
 
-export default function CartContainer({ cartItemList = [], srcList = {},
+export default function CartContainer({ products=[], cartItemList = [], srcList = {},
     onIncrement, onDecrement, onRemove }) {
     return(
         <>
@@ -9,7 +9,9 @@ export default function CartContainer({ cartItemList = [], srcList = {},
         <h1 className="cart-page-title">Cart</h1>
         <div className="cart-wrapper">
 
-            <CartGrid cartItemList={cartItemList} srcList={srcList}
+            <CartGrid 
+                products={products}
+                cartItemList={cartItemList} srcList={srcList}
                 onIncrement={onIncrement}
                 onDecrement={onDecrement}
                 onRemove={onRemove}
