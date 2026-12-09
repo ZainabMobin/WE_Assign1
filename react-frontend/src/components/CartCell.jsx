@@ -8,11 +8,11 @@ export default function CartCell({ item, quantity, imageSource,
     const id = item.prod_id ?? item.id;
 
     if (!item) return null;
-    
+
     return (
         <div className="cart-cell-item">
         <CartItemImgBox imageSrc={imageSource} alt={item.name} />
-        <CartItemInfo name={item.name} desc={item.desc} />
+        <CartItemInfo name={item.name} desc={item.description} />
         <CartItemControl
             dataId={id}
             quantity={quantity ?? 1}

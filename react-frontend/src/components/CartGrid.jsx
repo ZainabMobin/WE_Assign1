@@ -19,8 +19,8 @@ export default function CartGrid({ products=[], cartItemList = [], srcList = {},
                 console.error("No cart item!");
                 return null;
             }
-            console.log(`Got ProductList in Cart`);
-            console.log(products);
+            console.log(`Got cell Item:`);
+            console.log(cellItem);
 
             return (
                 <CartCell key={id} item={cellItem} quantity={item.quantity} imageSource={srcList[id] ?? fallbackImg}
