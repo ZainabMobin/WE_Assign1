@@ -7,6 +7,11 @@ import Catalogue from './pages/Catalogue.jsx';
 import Cart from './pages/Cart.jsx';
 
 export default function App() {
+
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
 	const [cartItems, setCartItems] = useState([]);
 
 	function getItemId(item) {
@@ -20,15 +25,16 @@ export default function App() {
 			const targetId = getItemId(product);
 			const existingIndex = prev.findIndex((item) => getItemId(item) === targetId);
 
-			if (existingIndex > -1) {
-				return prev.map((item, idx) =>
-				idx === existingIndex
-					? { ...item, quantity: (item.quantity ?? 1) + 1 }
-					: item
-				);
-			}
+			const next = existingIndex > -1 ? 
+				prev.map((item, idx) =>
+					idx === existingIndex
+					? { ...item, quantity: (item.quantity ?? 1) + 1 } : item
+				)
+				: [...prev, { ...product, quantity: 1 }];
 
-			return [...prev, { ...product, quantity: 1 }];
+			console.log("Added product ID:", product);
+			console.log("Cart items:", next);
+			return next;
 		});
 	}
 
@@ -64,7 +70,11 @@ export default function App() {
 			<Route path="/" element={<Home />} />
 			<Route path="/login" element={<Login />} />
 			<Route path="/catalogue" element={
-				<Catalogue cartItems={cartItems} addToCart={handleAddToCart} />
+				<Catalogue 
+					products={products} setProducts={setProducts}
+					loading={loading} setLoading={setLoading}
+					error={error} setError={setError}
+					addToCart={handleAddToCart} />
 			}/>
 			<Route path="/cart" element={
 				<Cart

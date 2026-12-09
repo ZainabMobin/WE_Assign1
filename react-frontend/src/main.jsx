@@ -8,7 +8,3 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
-
-
-
-// import navbar, footer, process steps, hero , detailed footer from oomponnets

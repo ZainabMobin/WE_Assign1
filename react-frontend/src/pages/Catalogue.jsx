@@ -13,11 +13,7 @@ import { MOCK_IMG_LIST } from '../data/mockImg.jsx';
 import { COLOURS } from '../data/colours.jsx';
 import { CATEGORIES } from '../data/categories.jsx';
 
-export default function Catalogue({cartItems, addToCart}) {
-
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+export default function Catalogue({ products, setProducts, loading, setLoading, error, setError, addToCart}) {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState([]);
@@ -70,11 +66,6 @@ export default function Catalogue({cartItems, addToCart}) {
         setSelectedColour([]);
     }
 
-    function handleAddToCart(prodID) {
-        const selectedProduct = products.find((p) => p.prod_id === prodID);
-        if (!selectedProduct) return;
-        console.log("Adding to cart:", selectedProduct);
-    }
 
     const filteredProducts = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
@@ -165,7 +156,7 @@ export default function Catalogue({cartItems, addToCart}) {
             <ProductGrid 
                 productList={filteredProducts} 
                 srcList={MOCK_IMG_LIST}
-                onAddToCart={handleAddToCart}
+                onAddToCart={addToCart}
             />
         )}
 
