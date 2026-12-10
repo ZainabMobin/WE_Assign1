@@ -3,6 +3,7 @@ import Product from "../models/Product.js";
 import BorrowOrder from "../models/BorrowOrder.js";
 import User from "../models/User.js";
 
+
 export class CheckoutError extends Error {
     constructor(status, message, extra = {}) {
         super(message);
@@ -48,6 +49,42 @@ async function rollbackStock(deductedItems) {
     }
 }
 
+function validateDueDate(returnDate, baseDate = new Date()){
+    if (typeof returnDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(returnDate.trim())) {
+        throw new CheckoutError(400, "Valid return date is required");
+    }
+
+    const parsedDueDate = new Date(`${returnDate.trim()}T23:59:59.999Z`);
+    if (Number.isNaN(parsedDueDate.getTime())) {
+        throw new CheckoutError(400, "Valid return date is required");
+    }
+
+    const startOfTodayUtc = new Date(
+        Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate(), 0, 0, 0, 0)
+    );
+    if (parsedDueDate < startOfTodayUtc) {
+        throw new CheckoutError(400, "Return date cannot be in the past");
+    }
+
+    // Upper bound 4 months ahead
+    const maxAllowedDate = new Date(
+        Date.UTC(
+            baseDate.getUTCFullYear(),
+            baseDate.getUTCMonth() + 4,
+            baseDate.getUTCDate(),
+            23,
+            59,
+            59,
+            999
+        )
+    );
+    if (parsedDueDate > maxAllowedDate) {
+        throw new CheckoutError(400, "Return date cannot be more than 4 months in the future");
+    }
+
+    return parsedDueDate;
+}
+
 export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, returnDate }) {
     const userObjectId = await resolveUserObjectId(sessionUserId, sessionUserEmail);
     if (!userObjectId) {
@@ -62,7 +99,7 @@ export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, re
         throw new CheckoutError(400, "Valid return date is required");
     }
 
-    const parsedDueDate = new Date(`${returnDate.trim()}T23:59:59.999Z`);
+    const parsedDueDate = validateDueDate(returnDate);
     if (Number.isNaN(parsedDueDate.getTime())) {
         throw new CheckoutError(400, "Valid return date is required");
     }
