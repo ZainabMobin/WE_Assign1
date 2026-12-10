@@ -76,6 +76,8 @@ router.post("/login", async (req, res) => {
                 csrf_token: req.session.csrfToken,
             });
             });
+            
+            console.log("Checkout session:", req.session, "Raw Cookie header:", req.headers.cookie)
         });
     } catch (err) {
         console.error("GearRig login error:", err);

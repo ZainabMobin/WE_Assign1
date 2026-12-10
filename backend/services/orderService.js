@@ -1,0 +1,174 @@
+import mongoose from "mongoose";
+import Product from "../models/Product.js";
+import BorrowOrder from "../models/BorrowOrder.js";
+import User from "../models/User.js";
+
+export class CheckoutError extends Error {
+    constructor(status, message, extra = {}) {
+        super(message);
+        this.status = status;
+        this.extra = extra;
+    }
+}   
+
+async function resolveUserObjectId(sessionUserId, sessionUserEmail) {
+    if (sessionUserId && mongoose.Types.ObjectId.isValid(String(sessionUserId))) {
+        const byId = await User.findById(sessionUserId).select("_id").lean();
+        if (byId) return byId._id;
+    }
+
+    if (sessionUserId !== undefined && sessionUserId !== null) {
+        const byCustomId = await User.findOne({ user_id: sessionUserId }).select("_id").lean();
+        if (byCustomId) return byCustomId._id;
+    }
+
+    if (sessionUserEmail) {
+        const byEmail = await User.findOne({ email: String(sessionUserEmail).toLowerCase() })
+            .select("_id")
+            .lean();
+        if (byEmail) return byEmail._id;
+    }
+
+    return null;
+}
+
+function generateOrderNumber() {
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    return `ORD-${stamp}-${rand}`;
+}
+
+async function rollbackStock(deductedItems) {
+    for (const item of deductedItems) {
+        await Product.updateOne({ 
+            _id: item.product 
+        },{ 
+            $inc: { amount_stock: item.qty_borrowed } 
+        });
+    }
+}
+
+export async function checkoutOrder({ sessionUserId, sessionUserEmail, items, returnDate }) {
+    const userObjectId = await resolveUserObjectId(sessionUserId, sessionUserEmail);
+    if (!userObjectId) {
+        throw new CheckoutError(401, "Unauthorized");
+}
+
+    if (!Array.isArray(items) || items.length === 0) {
+        throw new CheckoutError(400, "Cart is empty");
+    }
+
+    if (typeof returnDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(returnDate.trim())) {
+        throw new CheckoutError(400, "Valid return date is required");
+    }
+
+    const parsedDueDate = new Date(`${returnDate.trim()}T23:59:59.999Z`);
+    if (Number.isNaN(parsedDueDate.getTime())) {
+        throw new CheckoutError(400, "Valid return date is required");
+    }
+
+    const requestedByProd = new Map();
+    for (const entry of items) {
+        if (!entry || typeof entry !== "object") continue;
+
+        const prodId = Number(entry.prod_id ?? entry.prodId ?? entry.id ?? 0);
+        const qty = Number(entry.quantity ?? 0);
+
+        if (!Number.isInteger(prodId) || prodId <= 0 || !Number.isInteger(qty) || qty <= 0) {
+            throw new CheckoutError(400, "Invalid item or quantity in cart");
+        }
+
+        requestedByProd.set(prodId, (requestedByProd.get(prodId) ?? 0) + qty);
+    }
+
+    if (requestedByProd.size === 0) {
+        throw new CheckoutError(400, "No valid items to checkout");
+    }
+
+    const deductedItems = [];
+
+    try {
+        // 1. Pre-check all items so we fail early with 409 before deducting anything
+        const productDocs = new Map();
+        for (const [prodId, requestedQty] of requestedByProd.entries()) {
+            const existingProduct = await Product.findOne({ prod_id: prodId })
+                .select("_id prod_id name amount_stock")
+                .lean();
+
+            if (!existingProduct || requestedQty > Number(existingProduct.amount_stock ?? 0)) {
+                throw new CheckoutError(409, "Requested amount exceeds available stock", {
+                    stock_exceeded: true,
+                });
+            }
+            productDocs.set(prodId, existingProduct);
+        }
+
+        // 2. Atomically deduct stock per item
+        const orderItems = [];
+        for (const [prodId, requestedQty] of requestedByProd.entries()) {
+            const productDoc = productDocs.get(prodId);
+
+            const updatedProduct = await Product.findOneAndUpdate({
+                    _id: productDoc._id,
+                    amount_stock: { $gte: requestedQty },
+                },{
+                  $inc: { amount_stock: -requestedQty },
+                },{
+                    returnDocument: 'after', 
+                    runValidators: true,
+                }
+            );
+
+            if (!updatedProduct) {
+                await rollbackStock(deductedItems);
+                throw new CheckoutError(409, "Requested amount exceeds available stock", {
+                stock_exceeded: true,
+                });
+            }
+
+            const itemEntry = {
+                product: productDoc._id,
+                prod_id: productDoc.prod_id,
+                product_name: productDoc.name ?? `Product #${productDoc.prod_id}`,
+                qty_borrowed: requestedQty,
+                condition_out_rating: "FAIR",
+                condition_out_notes: null,
+                return_logs: [],
+            };
+
+            deductedItems.push(itemEntry);
+            orderItems.push(itemEntry);
+        }
+
+        // 3. Create BorrowOrder; restore stock if order creation fails
+        let createdOrder;
+        try {
+            createdOrder = await BorrowOrder.create({
+                order_number: generateOrderNumber(),
+                status: "PENDING",
+                order_date: new Date(),
+                due_date: parsedDueDate,
+                user: userObjectId,
+                issue_staff: null,
+                items: orderItems,
+            });
+        } catch (orderErr) {
+            await rollbackStock(deductedItems);
+            throw orderErr;
+        }
+
+        return {
+            ok: true,
+            order_id: createdOrder._id,
+            order_number: createdOrder.order_number,
+            issue_staff_id: null,
+            status: createdOrder.status,
+            message: "Order placed successfully",
+        };
+    } catch (err) {
+        if (err instanceof CheckoutError) throw err;
+
+        console.error("GearRig checkout error:", err);
+        throw new CheckoutError(500, "Checkout failed");
+    }
+}

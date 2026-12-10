@@ -2,7 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 import { fetchProducts } from './services/productApi.js';
-
+import { postCheckout } from './services/checkoutApi.jsx'
+	
 import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx';
 import Catalogue from './pages/Catalogue.jsx';
@@ -15,6 +16,37 @@ export default function App() {
     const [error, setError] = useState(null);
 
 	const [cartItems, setCartItems] = useState([]);
+
+	// submit checkout request
+	async function handleSubmitCheckout({ email, returnDate }) {
+		if (cartItems.length === 0) {
+			return {
+				ok: false,
+				status: 400,
+				data: { error: "Your cart is empty." },
+			};
+		}
+
+		try {
+			const result = await postCheckout({
+				items: cartItems,
+				returnDate,
+				email,
+			});
+
+			if (result.ok) {
+				setCartItems([]);
+			}
+
+			return result;
+		} catch (err) {
+			return {
+				ok: false,
+				status: 0,
+				data: { error: err.message || "Network error during checkout." },
+			};
+		}
+	}
 
 	// fetch products from backend
 	useEffect(() => {
@@ -112,6 +144,7 @@ export default function App() {
 					onIncrement={cartItemIncrement}
 					onDecrement={cartItemDecrement}
 					onRemove={cartItemRemove}
+					handleSubmitCheckout={handleSubmitCheckout}
 				/>
 			}/>
 		</Routes>
