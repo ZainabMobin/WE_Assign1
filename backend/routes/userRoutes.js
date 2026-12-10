@@ -1,5 +1,4 @@
 import express from "express";
-import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 
@@ -38,52 +37,46 @@ router.post("/login", async (req, res) => {
         const resolvedUserId = user.user_id ?? user._id.toString();
 
         req.session.regenerate((err) => {
-        if (err) {
-            console.error("Session regenerate error:", err);
-            return res.status(500).json({
-                ok: false,
-                error: "Authentication failed",
-            });
-        }
-
-        req.session.userId = resolvedUserId;
-        req.session.userEmail = user.email;
-        if (user.role) {
-            req.session.role = user.role;
-        }
-
-        if (!req.session.csrfToken) {
-            req.session.csrfToken = crypto.randomBytes(32).toString("hex");
-        }
-
-        req.session.save((saveErr) => {
-            if (saveErr) {
-                console.error("Session save error:", saveErr);
+            if (err) {
+                console.error("Session regenerate error:", err);
                 return res.status(500).json({
                     ok: false,
                     error: "Authentication failed",
                 });
             }
 
-            return res.status(200).json({
-                ok: true,
-                authorized: true,
-                user: {
-                    user_id: resolvedUserId,
-                    email: user.email,
-                    ...(user.role ? { role: user.role } : {}),
-                },
-                csrf_token: req.session.csrfToken,
-            });
-            });
-            
-            console.log("Checkout session:", req.session, "Raw Cookie header:", req.headers.cookie)
+            req.session.userId = resolvedUserId;
+            req.session.userEmail = user.email;
+            if (user.role) {
+                req.session.role = user.role;
+            }
+
+            req.session.save((saveErr) => {
+                if (saveErr) {
+                    console.error("Session save error:", saveErr);
+                    return res.status(500).json({
+                        ok: false,
+                        error: "Authentication failed",
+                    });
+                }
+
+                console.log( "Login session:", req.session, "Raw Cookie header:", req.headers.cookie );
+                return res.status(200).json({
+                    ok: true,
+                    authorized: true,
+                    user: {
+                        user_id: resolvedUserId,
+                        email: user.email,
+                        ...(user.role ? { role: user.role } : {}),
+                    },
+                });
+            });    
         });
     } catch (err) {
         console.error("GearRig login error:", err);
         return res.status(500).json({
-        ok: false,
-        error: "Authentication failed",
+            ok: false,
+            error: "Authentication failed",
         });
     }
 });
