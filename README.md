@@ -70,6 +70,9 @@ npm run dev
 ```
 
 7. Run test suites
+```bash
+node --test tests/login.test.js 
+```
 
 
 ## Project Directory Overview
