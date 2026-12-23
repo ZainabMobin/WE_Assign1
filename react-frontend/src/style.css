@@ -543,7 +543,7 @@ body{
 }
 
 .status-available .status-text {
-    color: var(--color-green);
+    color: var(--color-green-dark);
 }
 
 .status-unavailable .status-dot {
@@ -765,7 +765,7 @@ body{
 
 .status-confirmed {
     background-color: color-mix(in srgb, var(--color-green) 14%, transparent);
-    color: var(--color-green);
+    color: var(--color-green-dark);
     border: 1px solid var(--color-green);
 }
 
