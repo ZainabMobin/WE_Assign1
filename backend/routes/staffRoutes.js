@@ -1,8 +1,8 @@
 import { Router } from "express";
-import bcrypt from "bcryptjs";
 import BorrowOrder from "../models/BorrowOrder.js";
-import User from "../models/User.js";
 import { requireStaff } from "../middleware/auth.js";
+import { loginLimiter } from "../middleware/rateLimit.js";
+import { publicUser, startSession, verifyLogin } from "../services/authService.js";
 import {
   approveOrder,
   cancelOrder,
@@ -11,105 +11,21 @@ import {
   packItem,
   presentOrder,
   recordReturn,
+  rejectOrder,
 } from "../services/fulfilmentService.js";
 import { adjustStock, getReconciliation, listAdjustments } from "../services/inventoryService.js";
+import { createProduct, updateProduct } from "../services/productService.js";
 
 const router = Router();
 
-function normalizeRole(role) {
-  return typeof role === "string" ? role.trim().toLowerCase() : "";
-}
-
 // Public staff login (mounted at /staff/login)
-router.post("/login", async (req, res) => {
-  try {
-    const email =
-      typeof req.body?.email === "string"
-        ? req.body.email.trim().toLowerCase()
-        : "";
-    const password =
-      typeof req.body?.password === "string" ? req.body.password : "";
-
-    if (!email || !password) {
-      return res.status(400).json({
-        ok: false,
-        error: "Email and password are required",
-      });
-    }
-
-    const user = await User.findOne({ email })
-      .select("_id user_id email password_hash role")
-      .lean();
-
-    const storedHash = user?.password_hash ?? "";
-    const isValidPassword =
-      Boolean(user) &&
-      typeof storedHash === "string" &&
-      storedHash.length > 0 &&
-      (await bcrypt.compare(password, storedHash));
-
-    if (!isValidPassword) {
-      return res.status(401).json({
-        ok: false,
-        error: "Invalid email or password",
-      });
-    }
-
-    const normalizedRole = normalizeRole(user.role);
-    const isStaff = normalizedRole === "staff";
-
-    if (!isStaff) {
-      return res.status(403).json({
-        ok: false,
-        error: "Staff privileges required",
-      });
-    }
-
-    const resolvedUserId = user.user_id ?? user._id.toString();
-
-    req.session.regenerate((err) => {
-      if (err) {
-        console.error("Session regenerate error:", err);
-        return res.status(500).json({
-          ok: false,
-          error: "Authentication failed",
-        });
-      }
-
-      req.session.userId = resolvedUserId;
-      req.session.userEmail = user.email;
-      req.session.role = normalizedRole;
-      req.session.isStaff = true;
-
-      req.session.save((saveErr) => {
-        if (saveErr) {
-          console.error("Session save error:", saveErr);
-          return res.status(500).json({
-            ok: false,
-            error: "Authentication failed",
-          });
-        }
-
-        return res.status(200).json({
-          ok: true,
-          authorized: true,
-          isStaff: true,
-          user: {
-            user_id: resolvedUserId,
-            email: user.email,
-            role: normalizedRole,
-            isStaff: true,
-          },
-        });
-      });
-    });
-  } catch (err) {
-    console.error("GearRig staff login error:", err);
-    return res.status(500).json({
-      ok: false,
-      error: "Authentication failed",
-    });
+router.post("/login", loginLimiter, async (req, res) => {
+  const user = await verifyLogin(req.body);
+  if (user.role !== "staff") {
+    return res.status(403).json({ ok: false, error: "Staff privileges required" });
   }
+  await startSession(req, user);
+  return res.status(200).json({ ok: true, authorized: true, isStaff: true, user: publicUser(user) });
 });
 
 // Everything below needs a staff session
@@ -118,6 +34,7 @@ router.use(requireStaff);
 router.get("/orders", async (req, res) => {
   const found = await BorrowOrder.find({})
     .populate("user", "name email")
+    .populate("event", "name venue event_date")
     .populate("issue_staff", "name email")
     .sort({ due_date: 1, order_date: -1 })
     .lean();
@@ -135,7 +52,7 @@ router.get("/orders", async (req, res) => {
       confirmed: withStatus("CONFIRMED"),
       partially_returned: withStatus("PARTIALLY_RETURNED"),
       returned: withStatus("RETURNED"),
-      cancelled: withStatus("CANCELLED"),
+      cancelled: withStatus("CANCELLED", "REJECTED"),
     },
   });
 });
@@ -146,6 +63,13 @@ router.get("/orders/:orderId", async (req, res) => {
 
 router.patch("/orders/:orderId/approve", async (req, res) => {
   const order = await approveOrder({ orderId: req.params.orderId, staffId: req.session.userId });
+  res.json({ ok: true, order });
+});
+
+router.patch("/orders/:orderId/reject", async (req, res) => {
+  const order = await rejectOrder({
+    orderId: req.params.orderId, staffId: req.session.userId, reason: req.body?.reason,
+  });
   res.json({ ok: true, order });
 });
 
@@ -192,6 +116,15 @@ router.post("/inventory/:prodId/adjustments", async (req, res) => {
     prodId: req.params.prodId, staffId: req.session.userId, action, quantity, note,
   });
   res.status(201).json({ ok: true, product });
+});
+
+// Equipment management
+router.post("/products", async (req, res) => {
+  res.status(201).json({ ok: true, product: await createProduct(req.body) });
+});
+
+router.put("/products/:prodId", async (req, res) => {
+  res.json({ ok: true, product: await updateProduct(req.params.prodId, req.body) });
 });
 
 export default router;
