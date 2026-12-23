@@ -6,7 +6,7 @@ CS344 Web Engineering, Group Project 2026, NUST SEECS. Idea #30, Event Equipment
 
 - **Live website:** https://gearrig.vercel.app
 - **Live API status:** https://gearrig-api.onrender.com/health
-- **Project report:** [Markdown](docs/report.md) or [PDF](docs/GearRig-Project-Report.pdf)
+- **Project report:** [Markdown](docs/report.md), [PDF](docs/GearRig-Project-Report.pdf) or [Word](docs/GearRig-Project-Report.docx)
 - **Final source branch:** `web-project`
 
 The API runs on a free plan that sleeps when nobody uses it. The first request after a quiet period can take about a minute.
@@ -162,7 +162,7 @@ The website runs on Vercel, the API on Render and the data on MongoDB Atlas.
 
 ### Group project
 
-- [Project report](docs/report.md), also as [PDF](docs/GearRig-Project-Report.pdf)
+- [Project report](docs/report.md), also as [PDF](docs/GearRig-Project-Report.pdf) and [Word](docs/GearRig-Project-Report.docx)
 - [Team roles and contributions](docs/contributions.md)
 - [Demo guide](docs/demo-guide.md)
 - [Design note and business rules](docs/design-note.md)
