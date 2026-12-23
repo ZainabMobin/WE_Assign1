@@ -5,7 +5,7 @@ import Navbar from "../components/Navbar.jsx";
 import LoadingSpinner from "../components/LoadingSpinner.jsx";
 import OrderCard from "../components/OrderCard.jsx";
 import ReasonForm from "../components/ReasonForm.jsx";
-import { approveOrder, cancelOrder, fetchStaffOrders } from "../services/staffApi.js";
+import { approveOrder, fetchStaffOrders, rejectOrder } from "../services/staffApi.js";
 
 function Panel({ title, orders, emptyText, compact = false, renderActions }) {
   const Heading = compact ? "h3" : "h2";
@@ -24,13 +24,13 @@ function Panel({ title, orders, emptyText, compact = false, renderActions }) {
   );
 }
 
-export default function StaffDashboard({ isStaff, authUser }) {
+export default function StaffDashboard(shared) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState(null);
-  const [cancellingId, setCancellingId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -52,7 +52,7 @@ export default function StaffDashboard({ isStaff, authUser }) {
     setBusyId(order._id);
     setMessage("");
     const res = await action();
-    setCancellingId(null);
+    setRejectingId(null);
     // Reload in both cases: after a conflict the list on screen is out of date
     await loadOrders();
     if (res.ok) setMessage(`${order.order_number} ${successText}`);
@@ -62,11 +62,11 @@ export default function StaffDashboard({ isStaff, authUser }) {
 
   function pendingActions(order) {
     const busy = busyId === order._id;
-    if (cancellingId === order._id) {
+    if (rejectingId === order._id) {
       return (
-        <ReasonForm label="Reason for cancelling" submitLabel="Cancel order" busy={busy}
-          onClose={() => setCancellingId(null)}
-          onSubmit={(reason) => runAction(order, () => cancelOrder(order._id, reason), "cancelled, stock restored.")} />
+        <ReasonForm label="Reason for rejecting" submitLabel="Reject request" busy={busy}
+          onClose={() => setRejectingId(null)}
+          onSubmit={(reason) => runAction(order, () => rejectOrder(order._id, reason), "rejected, stock restored.")} />
       );
     }
     return (
@@ -76,8 +76,8 @@ export default function StaffDashboard({ isStaff, authUser }) {
           Approve
         </button>
         <button type="button" className="btn btn-danger" disabled={busy}
-          onClick={() => setCancellingId(order._id)}>
-          Cancel
+          onClick={() => setRejectingId(order._id)}>
+          Reject
         </button>
       </div>
     );
@@ -94,7 +94,7 @@ export default function StaffDashboard({ isStaff, authUser }) {
   return (
     <>
       <Title title="GearRig - Staff dashboard" />
-      <Navbar isStaff={isStaff} authUser={authUser} />
+      <Navbar {...shared} />
       <main className="staff-dashboard">
         <header className="staff-dashboard__header">
           <h1>Staff Borrow Queue</h1>
@@ -118,7 +118,7 @@ export default function StaffDashboard({ isStaff, authUser }) {
 
             <div className="staff-panels-archive">
               <Panel compact title="Closed" orders={panels.returned} emptyText="No closed orders yet." />
-              <Panel compact title="Cancelled" orders={panels.cancelled} emptyText="No cancelled orders." />
+              <Panel compact title="Rejected and cancelled" orders={panels.cancelled} emptyText="None." />
             </div>
           </>
         )}

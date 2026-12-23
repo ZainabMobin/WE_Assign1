@@ -13,7 +13,7 @@ import {
 } from "../services/staffApi.js";
 import { formatDay, formatMoment, personName } from "../utils/format.js";
 
-export default function StaffOrder({ isStaff, authUser }) {
+export default function StaffOrder(shared) {
     const { orderId } = useParams();
     const [order, setOrder] = useState(null);
     const [error, setError] = useState("");
@@ -60,7 +60,7 @@ export default function StaffOrder({ isStaff, authUser }) {
     return (
         <>
             <Title title={order ? `GearRig - ${order.order_number}` : "GearRig - Order"} />
-            <Navbar isStaff={isStaff} authUser={authUser} />
+            <Navbar {...shared} />
             <main className="staff-dashboard">
                 <p><Link to="/staff/dashboard">Back to the queue</Link></p>
                 {error && <p className="notice notice--error" role="alert">{error}</p>}
@@ -81,6 +81,9 @@ export default function StaffOrder({ isStaff, authUser }) {
                         <dl className="facts">
                             <div><dt>Borrower</dt><dd>{personName(order.user)}</dd></div>
                             <div><dt>Email</dt><dd>{order.user?.email ?? "Unknown"}</dd></div>
+                            {order.event && (
+                                <div><dt>Event</dt><dd>{order.event.name}, {order.event.venue}, {formatDay(order.event.event_date)}</dd></div>
+                            )}
                             <div><dt>Due back</dt><dd>{formatDay(order.due_date)}</dd></div>
                             {order.handed_over_at && (
                                 <div><dt>Handed over</dt><dd>{formatMoment(order.handed_over_at)} by {personName(order.issue_staff)}</dd></div>

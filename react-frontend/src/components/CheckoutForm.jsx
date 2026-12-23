@@ -1,74 +1,110 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import EventForm from "./EventForm.jsx";
+import { createEvent, fetchEvents } from "../services/studentApi.js";
+import { dayInput, formatDay } from "../utils/format.js";
 
-export default function CheckoutForm({ handleSubmitCheckout }) {
-    const [email, setEmail] = useState("");
+export default function CheckoutForm({ authUser, cartEmpty, handleSubmitCheckout }) {
+    const [events, setEvents] = useState(null);
+    const [eventId, setEventId] = useState("");
     const [returnDate, setReturnDate] = useState("");
+    const [addingEvent, setAddingEvent] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [feedback, setFeedback] = useState(null);
 
-    async function onSubmitForm(e) {
-        e.preventDefault();
-        if (!handleSubmitCheckout || submitting) return;
-
-        setSubmitting(true);
-        setFeedback(null);
-
-        try {
-            const response = await handleSubmitCheckout({ email, returnDate });
-
-            if (response?.ok) {
-                setFeedback({
-                    type: "success",
-                    message:
-                        response.data?.message ||
-                        `Order #${response.data?.order_id ?? ""} placed successfully.`,
-                });
-                setEmail("");
-                setReturnDate("");
-            } else {
-                setFeedback({
-                    type: "error",
-                    message:
-                        response?.data?.error || (response?.status === 409
-                        ? "Requested quantity exceeds available stock."
-                        : "Checkout failed."),
-                    });
-            }
-        } finally {
-            setSubmitting(false);
+    const loadEvents = useCallback(async () => {
+        const res = await fetchEvents();
+        if (res.ok) {
+            // past events cannot receive new equipment
+            setEvents(res.data.events.filter((event) => event.event_date.slice(0, 10) >= dayInput()));
+        } else {
+            setFeedback({ type: "error", message: res.data.error });
         }
+    }, []);
+
+    useEffect(() => {
+        if (authUser) loadEvents();
+    }, [authUser, loadEvents]);
+
+    async function saveEvent(form) {
+        setSubmitting(true);
+        const res = await createEvent(form);
+        if (res.ok) {
+            await loadEvents();
+            setEventId(res.data.event._id);
+            setAddingEvent(false);
+            setFeedback(null);
+        } else {
+            setFeedback({ type: "error", message: res.data.error });
+        }
+        setSubmitting(false);
     }
 
+    async function onSubmitForm(e) {
+        e.preventDefault();
+        setSubmitting(true);
+        setFeedback(null);
+        const { ok, data } = await handleSubmitCheckout({ eventId, returnDate });
+        if (ok) {
+            setFeedback({ type: "success", message: `Request ${data.order_number} sent. Staff will review it.` });
+            setEventId("");
+            setReturnDate("");
+        } else {
+            setFeedback({ type: "error", message: data.error });
+        }
+        setSubmitting(false);
+    }
+
+    if (!authUser) {
+        return (
+            <div className="checkout-wrapper">
+                <p>Sign in to request this equipment. Your cart is kept.</p>
+                <Link className="btn btn-block" to="/login">Sign in</Link>
+            </div>
+        );
+    }
+
+    const chosen = events?.find((event) => event._id === eventId);
+
     return (
-        <>
         <div className="checkout-wrapper">
-        <form className="checkout-form" id="checkout-form" onSubmit={onSubmitForm}>
-            <div className="form-group">
-            <label htmlFor="borrow-email">University Email</label>
-            <input type="email" id="borrow-email" placeholder="e.g., student@nust.edu.pk"
-                pattern=".+@nust\.edu\.pk" title="Please enter an email address ending in @nust.edu.pk" required
-                value={email} onChange={(e) => setEmail(e.target.value)}
-            />
+            {feedback?.type === "error" && <p className="notice notice--error" role="alert">{feedback.message}</p>}
+            <div role="status">
+                {feedback?.type === "success" && (
+                    <p className="notice notice--success">{feedback.message} <Link to="/my-orders">View my orders</Link></p>
+                )}
             </div>
 
-            <div className="form-group">
-            <label htmlFor="return-date">Return Date</label>
-            <input type="date" id="return-date" required
-                value={returnDate} onChange={(e) => setReturnDate(e.target.value)}
-            />
-            </div>
+            {addingEvent ? (
+                <EventForm busy={submitting} onSubmit={saveEvent} onClose={() => setAddingEvent(false)} />
+            ) : (
+                <form className="checkout-form" id="checkout-form" onSubmit={onSubmitForm}>
+                    <div className="form-group">
+                        <label htmlFor="checkout-event">Event</label>
+                        <select id="checkout-event" required value={eventId} disabled={!events}
+                            onChange={(e) => setEventId(e.target.value)}>
+                            <option value="">{events?.length === 0 ? "No upcoming events yet" : "Choose an event"}</option>
+                            {events?.map((event) => (
+                                <option key={event._id} value={event._id}>{event.name}, {formatDay(event.event_date)}</option>
+                            ))}
+                        </select>
+                        <button type="button" className="btn btn-outline" onClick={() => setAddingEvent(true)}>
+                            Add a new event
+                        </button>
+                    </div>
 
-            {feedback && (
-            <p className={`checkout-feedback checkout-feedback--${feedback.type}`}>
-                {feedback.message}
-            </p>
+                    <div className="form-group">
+                        <label htmlFor="return-date">Return Date</label>
+                        <input type="date" id="return-date" required
+                            min={chosen?.event_date.slice(0, 10) ?? dayInput()} max={dayInput(0, 4)}
+                            value={returnDate} onChange={(e) => setReturnDate(e.target.value)} />
+                    </div>
+
+                    <button type="submit" className="btn btn-block" disabled={submitting || cartEmpty}>
+                        {submitting ? "Sending..." : "Request equipment"}
+                    </button>
+                </form>
             )}
-
-            <button type="submit" className="checkout-submit-btn" disabled={submitting}>
-                {submitting ? "Submitting..." : "Checkout"}
-            </button>
-        </form>
         </div>
-        </>
     );
 }
