@@ -29,7 +29,11 @@ export default function FooterGrid({hasLocation}){
                     }
 
                 </div>
-            <div id="footer-copy">&copy; 2026 All Rights Reserved</div>
+            <div id="footer-copy">
+                &copy; 2026 All Rights Reserved
+                {/* The home page photo licence asks for this credit */}
+                {hasLocation && <div>Campus photo: <a href="https://commons.wikimedia.org/wiki/File:Nust.jpg">M.Imran majeed</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, edited</div>}
+            </div>
         </div>
     </>
     );

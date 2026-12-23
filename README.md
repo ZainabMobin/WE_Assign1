@@ -206,3 +206,7 @@ The [report](docs/report.md#13-limits-and-future-work) discusses these and other
 - [Stack Overflow](https://stackoverflow.com/questions/74913209/how-to-bring-circles-to-a-vertical-line-in-css-for-vertical-timeline) was used for specific issues.
 - [Google Fonts](https://fonts.google.com/) provides the typefaces.
 - [Pinterest](https://www.pinterest.com/) is the source of the product images.
+
+## Image credit
+
+The home page picture is based on [Nust.jpg](https://commons.wikimedia.org/wiki/File:Nust.jpg) by M.Imran majeed on Wikimedia Commons, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The colours were changed and graduation caps were drawn on top with AI help. The edited picture is shared under the same licence.

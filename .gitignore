@@ -1,2 +1,5 @@
 .env
 node_modules
+
+# Course slides, kept on this computer only
+/docs/slides/
