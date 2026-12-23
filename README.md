@@ -91,11 +91,16 @@ Each test file starts the app on a free port with its own temporary database, an
 
 ## Deploy
 
-`render.yaml` describes one Render web service that runs the API and serves the built website.
+The website runs on Vercel, the API on Render (https://gearrig-api.onrender.com) and the data on MongoDB Atlas.
 
-1. Create a MongoDB Atlas cluster and copy its connection string.
-2. In Render, create a Blueprint from this repository and enter the connection string as `MONGODB_URI`.
-3. Seed the database once from your own computer, with `MONGODB_URI` in `backend/.env` set to the Atlas address.
+1. **Atlas:** create a cluster, a database user and a network access rule. Copy the connection string and add a database name to it.
+2. **Demo data:** put that string in `backend/.env` as `MONGODB_URI` and run the seed script once from your own computer.
+3. **Render:** create a Web Service with root directory `backend`, build command `npm ci` and start command `npm start`. Set `NODE_ENV=production`, `MONGODB_URI` and `SESSION_SECRET` (at least 32 random characters).
+4. **Vercel:** import the repository with root directory `react-frontend` and set `VITE_API_URL=/api`.
+
+`react-frontend/vercel.json` forwards `/api` to Render. The browser then sees one website, so the login cookie works. If the Render address changes, change it there too.
+
+`render.yaml` is an alternative that runs the API and the website together as one Render service.
 
 ## Project structure
 
