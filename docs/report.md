@@ -4,7 +4,8 @@ CS344 Web Engineering, group project 2026, NUST SEECS
 
 Idea #30, Event Equipment Checkout. Team: Muhammad Hammad Butt (501399), Zainab Mobin, Haroon Abid.
 
-Source code: https://github.com/ZainabMobin/WE_Assign1
+- Live website: https://gearrig.vercel.app
+- Source code: https://github.com/ZainabMobin/WE_Assign1, branch `web-project`
 
 ## 1. Problem and users
 
@@ -117,6 +118,20 @@ sequenceDiagram
         F-->>B: 201 with the updated order
     end
 ```
+
+### Deployment
+
+The website is on Vercel, the API on Render and the database on MongoDB Atlas.
+
+```mermaid
+flowchart LR
+    B[Browser] -- "pages" --> V[Vercel: React website]
+    B -- "/api requests" --> V
+    V -- "forwards /api" --> R[Render: Express API]
+    R --> A[(MongoDB Atlas)]
+```
+
+Vercel forwards every address under `/api` to Render. To the browser, the website and the API are therefore one site. This matters for login: the session cookie is `SameSite=Lax`, and browsers do not send such a cookie with background requests to a different site.
 
 ## 5. Course concepts in practice
 
@@ -313,6 +328,8 @@ Important cases:
 
 We also ran the complete journey in Chrome with an automated script: registering, creating an event, requesting, approving, packing, handing over, returning and adding equipment. This mattered, because in Assignment 3 the API tests passed while the student login page called a wrong address.
 
+The deployed website was checked in Chrome as well: the catalogue, both logins, refreshing a page, creating and deleting an event, access rules, the stock page and five pages at phone width. The full journey from request to return was run on a local copy only, because orders stay on record permanently.
+
 ## 12. Evaluation
 
 What works well:
@@ -332,17 +349,21 @@ Trade-offs we made:
 - The order and the product counts are updated in two steps. If the server stops between them, the stock page shows the difference and staff correct it. A MongoDB transaction would remove this gap, but it needs a replica set.
 - Availability is counted for today and not per date, so equipment cannot be booked for two events that do not overlap.
 - There are no email reminders, and new equipment has no picture upload.
+- The API runs on a free plan that sleeps after 15 minutes without visitors, so the first request can take about a minute.
+- The rate limits count failed attempts in the memory of one server. They reset when it restarts, and behind the Vercel proxy several visitors may be counted as one address.
 - We did no user testing with real depot staff.
 
 ## 14. Roles and contributions
 
 The starting point, Assignment 3, was designed and built by Zainab Mobin. That includes the catalogue, cart, checkout with stock deduction, both login pages, the first staff dashboard, the data model of orders and return logs, and the visual design.
 
-> **To be completed by the team before submission.** Each member describes their own work in the group project and links their own commits, issues or pull requests. The commit history is the evidence.
+The group project is divided into three areas. The responsible member explains the area in the viva and handles changes to it. Every member is expected to understand the whole system.
 
-- Muhammad Hammad Butt:
-- Zainab Mobin:
-- Haroon Abid:
+- **Zainab Mobin:** events, event-linked requests, approval and rejection, student order tracking
+- **Muhammad Hammad Butt:** packing checklist, handover, returns, cancellation and inventory reconciliation
+- **Haroon Abid:** accounts, sessions and security, equipment management, deployment
+
+The commits of the group phase were made from Muhammad Hammad Butt's account with the help of Claude Code, and they cover all three areas. The file `docs/contributions.md` lists the files, tests and report sections of each area, and the commits.
 
 ## 15. AI assistance and sources
 
